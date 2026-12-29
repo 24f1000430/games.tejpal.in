@@ -5,44 +5,70 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tetris</title>
 <meta name="description" content="Stack, clear lines, beat your own high score.">
+<meta name="theme-color" content="#d8402f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tetris">
 <link rel="canonical" href="https://game.tejpal.in/tetris/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314251f'/%3E%3Cpath d='M5 17h22v7H5zM12.5 10h7v7h-7z' fill='%23ff8259'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d8402f'/%3E%3Cpath d='M5 17h22v7H5zM12.5 10h7v7h-7z' fill='%23c9d58c'/%3E%3C/svg%3E">
+<link rel="preload" href="./silkscreen.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./game.js"></script>
 </head>
 <body>
-<header>
-  <a href="../" aria-label="All games"><i>/</i>tetris</a>
-  <dl>
-    <div><dt>Score</dt><dd id="score">0</dd></div>
-    <div><dt>Best</dt><dd id="best">0</dd></div>
-    <div><dt>Level</dt><dd id="level">1</dd></div>
-    <div><dt>Lines</dt><dd id="lines">0</dd></div>
-  </dl>
-</header>
-<main>
-  <div class="stage">
-    <section class="side"><h2>Hold</h2><canvas id="hold" aria-hidden="true"></canvas></section>
-    <div class="well">
-      <canvas id="board" role="img" aria-label="Game board"></canvas>
-      <div id="overlay">
-        <h1 id="title">Tetris</h1>
-        <p id="message" role="status">Fill a row to clear it.</p>
-        <button id="play" type="button">Play</button>
+<main class="device">
+  <div class="shell">
+    <div class="bezel">
+      <span class="led" id="led"></span>
+      <div class="lcd">
+        <canvas id="board" role="img" aria-label="Game board"></canvas>
+        <div class="panel">
+          <dl>
+            <div><dt>Score</dt><dd id="score">0</dd></div>
+            <div><dt>Best</dt><dd id="best">0</dd></div>
+            <div><dt>Level</dt><dd id="level">1</dd></div>
+            <div><dt>Lines</dt><dd id="lines">0</dd></div>
+          </dl>
+          <p>Next</p>
+          <canvas id="next" aria-hidden="true"></canvas>
+          <p>Hold</p>
+          <canvas id="hold" aria-hidden="true"></canvas>
+        </div>
+        <div id="overlay">
+          <p id="title">Ready?</p>
+          <p id="message" role="status">Fill a row to clear it.</p>
+          <button id="play" type="button">Play</button>
+        </div>
       </div>
     </div>
-    <section class="side"><h2>Next</h2><canvas id="next" aria-hidden="true"></canvas></section>
+
+    <h1>Tetris</h1>
+
+    <div class="pad" id="pad" aria-hidden="true">
+      <span class="hint">Drop</span>
+      <div class="cross"><i></i><b class="up"></b><b class="right"></b><b class="down"></b><b class="left"></b></div>
+    </div>
+
+    <div class="ab">
+      <button type="button" tabindex="-1" data-action="rotateBack" aria-label="B, rotate back">B</button>
+      <button type="button" tabindex="-1" data-action="rotate" aria-label="A, rotate">A</button>
+      <span class="hint">Rotate</span>
+    </div>
+
+    <button type="button" tabindex="-1" class="pill hold" data-action="hold"><i></i>Hold</button>
+    <button type="button" tabindex="-1" class="pill start" data-action="start"><i></i>Start</button>
+    <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 </main>
-<div class="pad">
-  <button type="button" data-action="left" aria-label="Move left">←</button>
-  <button type="button" data-action="right" aria-label="Move right">→</button>
-  <button type="button" data-action="down" aria-label="Move down faster">↓</button>
-  <button type="button" data-action="rotate" aria-label="Rotate">↻</button>
-  <button type="button" data-action="hold">Hold</button>
-  <button type="button" data-action="drop" class="wide">Drop</button>
-  <button type="button" data-action="pause">Pause</button>
-</div>
-<p class="keys"><kbd>←</kbd> <kbd>→</kbd> move, <kbd>↑</kbd> or <kbd>X</kbd> rotate, <kbd>Z</kbd> rotate back, <kbd>↓</kbd> faster, <kbd>Space</kbd> drop, <kbd>C</kbd> hold, <kbd>P</kbd> pause</p>
+
+<dl class="keys">
+  <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move</dd></div>
+  <div><dt><kbd>↓</kbd></dt><dd>Fall faster</dd></div>
+  <div><dt><kbd>Space</kbd></dt><dd>Drop</dd></div>
+  <div><dt><kbd>↑</kbd> <kbd>X</kbd></dt><dd>Rotate</dd></div>
+  <div><dt><kbd>Z</kbd></dt><dd>Rotate back</dd></div>
+  <div><dt><kbd>C</kbd></dt><dd>Hold</dd></div>
+  <div><dt><kbd>Enter</kbd> <kbd>P</kbd></dt><dd>Start, pause</dd></div>
+</dl>
 </body>
 </html>
