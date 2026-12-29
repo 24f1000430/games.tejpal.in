@@ -6,6 +6,7 @@ export const ROWS = 20 + HIDDEN;
 const LOCK_MS = 500;
 const MAX_LOCK_RESETS = 15;
 const SOFT_DROP_MS = 45;
+const SOFT_DROP_DELAY_MS = 140; // after the first row, so a tap moves exactly one
 const LINE_SCORES = [0, 100, 300, 500, 800];
 
 export const SHAPES = {
@@ -137,6 +138,29 @@ export class Game {
     return kicks.some(([kx, ky]) => this.place({ turns: to, x: x + kx, y: y + ky }));
   }
 
+  /** Moves down one row, which also gives a fresh lock delay. */
+  descend() {
+    this.piece.y++;
+    if (this.softDrop) this.score++;
+    if (this.piece.y > this.lowestY) {
+      this.lowestY = this.piece.y;
+      this.lockClock = 0;
+      this.lockResets = 0;
+    }
+  }
+
+  setSoftDrop(on) {
+    if (this.over || on === this.softDrop) return;
+    this.softDrop = on;
+    // Start timing afresh. Otherwise time already spent waiting for the next
+    // normal row would turn into a burst of fast ones.
+    this.fallClock = 0;
+    if (!on) return;
+    if (!this.grounded) this.descend();
+    const delay = Math.min(SOFT_DROP_DELAY_MS, this.fallMs);
+    this.fallClock = Math.min(0, SOFT_DROP_MS - delay);
+  }
+
   hardDrop() {
     if (this.over) return;
     const y = this.landingY;
@@ -162,13 +186,7 @@ export class Game {
       this.fallClock += ms;
       while (this.fallClock >= interval && !this.grounded) {
         this.fallClock -= interval;
-        this.piece.y++;
-        if (this.softDrop) this.score++;
-      }
-      if (this.piece.y > this.lowestY) {
-        this.lowestY = this.piece.y;
-        this.lockClock = 0;
-        this.lockResets = 0;
+        this.descend();
       }
       if (this.grounded) this.fallClock = 0;
       return;
@@ -576,7 +594,7 @@ function startPage() {
       game.move(dx);
       repeat = { dx, wait: REPEAT_DELAY_MS };
     }
-    if (action === "down") game.softDrop = true;
+    if (action === "down") game.setSoftDrop(true);
     if (action === "rotate") game.rotate(1);
     if (action === "rotateBack") game.rotate(-1);
     if (action === "drop") game.hardDrop();
@@ -587,12 +605,12 @@ function startPage() {
     showPressed(action, false);
     if (action === "left" && repeat?.dx === -1) repeat = null;
     if (action === "right" && repeat?.dx === 1) repeat = null;
-    if (action === "down" && game) game.softDrop = false;
+    if (action === "down") game?.setSoftDrop(false);
   }
 
   function releaseAll() {
     repeat = null;
-    if (game) game.softDrop = false;
+    game?.setSoftDrop(false);
     padDirection = null;
     delete pad.dataset.dir;
     for (const lit of document.querySelectorAll(".shell .on:not(.led)")) lit.classList.remove("on");
@@ -629,8 +647,12 @@ function startPage() {
     const x = event.clientX - (box.left + box.width / 2);
     const y = event.clientY - (box.top + box.height / 2);
     if (Math.hypot(x, y) < box.width * 0.09) return null;
-    // Sideways gets the wider share, since it is used most and slips there cost most.
-    if (Math.abs(x) * 1.2 >= Math.abs(y)) return x < 0 ? "left" : "right";
+    // Sideways gets a slightly wider share, since it is used most. A direction already held
+    // gets a much wider one, so a thumb that drifts while holding doesn't change direction.
+    let share = 1.2;
+    if (padDirection === "down") share = 0.45;
+    else if (padDirection) share = 2.2;
+    if (Math.abs(x) * share >= Math.abs(y)) return x < 0 ? "left" : "right";
     return y < 0 ? "up" : "down";
   }
 
