@@ -2,11 +2,11 @@
 
 Static browser games, hosted on GitHub Pages. No build step and no server.
 
-Play them at **[game.tejpal.in](https://game.tejpal.in)**, which loads the files from here.
+Play them at **[play.tejpal.in](https://play.tejpal.in)**, which loads the files from here.
 
 | Game | Folder | Play |
 |---|---|---|
-| Tetris | `tetris/` | [game.tejpal.in/tetris](https://game.tejpal.in/tetris/) |
+| Tetris | `tetris/` | [play.tejpal.in/tetris](https://play.tejpal.in/tetris/) |
 
 ## Add a game
 
