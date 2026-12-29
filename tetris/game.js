@@ -681,6 +681,21 @@ function startPage() {
     });
   }
 
+  // Safari on iPhone zooms in on two quick taps, even where CSS turns touch gestures off.
+  // Cancelling the touch itself stops that. Pointer events, which the controls use, still arrive.
+  const device = document.querySelector(".device");
+  for (const type of ["touchstart", "touchmove", "touchend"]) {
+    device.addEventListener(
+      type,
+      (event) => {
+        // The Play button relies on a normal tap, which cancelling would swallow.
+        if (event.cancelable && !event.target.closest("#play")) event.preventDefault();
+      },
+      { passive: false },
+    );
+  }
+  for (const type of ["gesturestart", "dblclick"]) document.addEventListener(type, (event) => event.preventDefault());
+
   el("play").addEventListener("click", play);
   document.addEventListener("contextmenu", (event) => event.preventDefault());
   addEventListener("blur", pause);

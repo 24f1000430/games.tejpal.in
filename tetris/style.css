@@ -15,7 +15,7 @@
   --lcd-ink: #1c2b17;
   --press: 70ms;
 }
-* { box-sizing: border-box; margin: 0; }
+* { box-sizing: border-box; margin: 0; touch-action: none; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body {
   background: var(--shell);
@@ -33,7 +33,6 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
   position: fixed;
   inset: 0;
   container-type: size;
-  touch-action: none;
   -webkit-touch-callout: none;
 }
 .shell {
@@ -142,6 +141,7 @@ dl, dd { margin: 0; }
 #overlay[hidden] { display: none; }
 #title { font-size: 1.9em; line-height: 1; }
 #play {
+  touch-action: manipulation; /* taps, but no double-tap zoom */
   min-height: 44px;
   padding: 0 1.4em;
   margin-top: 1cqh;
